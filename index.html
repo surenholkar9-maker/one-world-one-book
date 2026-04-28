@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>One World, One Book — Written by Humanity</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Source+Sans+3:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root {
+    --bg: #0e0c0a;
+    --bg-warm: #1a1611;
+    --fg: #f0e6d3;
+    --fg-muted: #9a8e7e;
+    --accent: #d4a843;
+    --accent-glow: #e8c35a;
+    --card: rgba(26, 22, 17, 0.85);
+    --card-border: rgba(212, 168, 67, 0.15);
+    --parchment: #f5edd6;
+    --parchment-dark: #e8dcc0;
+    --earth: #5c4a32;
+    --earth-light: #7a6548;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Source Sans 3', sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    overflow-x: hidden;
+    line-height: 1.7;
+  }
+
+  h1, h2, h3, h4, .display-font {
+    font-family: 'Playfair Display', serif;
+  }
+
+  /* Ambient background */
+  .ambient-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .ambient-bg::before {
+    content: '';
+    position: absolute;
+    top: -30%;
+    left: -20%;
+    width: 70vw;
+    height: 70vw;
+    background: radial-gradient(circle, rgba(212,168,67,0.06) 0%, transparent 70%);
+    animation: floatBlob1 25s ease-in-out infinite;
+  }
+
+  .ambient-bg::after {
+    content: '';
+    position: absolute;
+    bottom: -20%;
+    right: -15%;
+    width: 60vw;
+    height: 60vw;
+    background: radial-gradient(circle, rgba(92,74,50,0.08) 0%, transparent 70%);
+    animation: floatBlob2 30s ease-in-out infinite;
+  }
+
+  @keyframes floatBlob1 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(10%, 5%) scale(1.1); }
+    66% { transform: translate(-5%, 10%) scale(0.95); }
+  }
+
+  @keyframes floatBlob2 {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-8%, -5%) scale(1.08); }
+  }
+
+  /* Grain overlay */
+  .grain {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+    background-size: 256px 256px;
+  }
+
+  .content-wrapper {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Typing cursor */
+  .typing-cursor {
+    display: inline-block;
+    width: 2px;
+    height: 1.1em;
+    background: var(--accent);
+    margin-left: 2px;
+    vertical-align: text-bottom;
+    animation: blink 1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  /* Floating particles canvas */
+  #particles-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Stats counter animation */
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-weight: 900;
+    font-size: 3rem;
+    color: var(--accent);
+    line-height: 1;
+    transition: transform 0.3s ease;
+  }
+
+  .stat-number:hover {
+    transform: scale(1.05);
+  }
+
+  .stat-label {
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    margin-top: 0.5rem;
+  }
+
+  /* CTA Button */
+  .cta-btn {
+    background: linear-gradient(135deg, var(--accent) 0%, #b8912e 100%);
+    color: var(--bg);
+    font-family: 'Source Sans 3', sans-serif;
+    font-weight: 700;
+    font-size: 1.1rem;
+    padding: 1rem 2.5rem;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease, box-shadow 0.3s ease;
+    letter-spacing: 0.5px;
+  }
+
+  .cta-btn::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.2) 50%, transparent 70%);
+    transform: translateX(-100%);
+    transition: transform 0.6s ease;
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(212,168,67,0.3);
+  }
+
+  .cta-btn:hover::before {
+    transform: translateX(100%);
+  }
+
+  .cta-btn:active {
+    transform: translateY(0);
+  }
+
+  /* Contribution cards */
+  .contrib-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 1.75rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+    opacity: 0;
+    transform: translateY(30px);
+  }
+
+  .contrib-card.visible {
+    opacity: 1;
+    transform: translateY(0);
+    transition: opacity 0.6s ease, transform 0.6s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .contrib-card:hover {
+    border-color: rgba(212,168,67,0.35);
+    box-shadow: 0 4px 25px rgba(0,0,0,0.3);
+    transform: translateY(-3px);
+  }
+
+  .contrib-card.visible:hover {
+    transform: translateY(-3px);
+  }
+
+  .contrib-card .quote-text {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: var(--fg);
+    position: relative;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--accent);
+  }
+
+  .contrib-card .author-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(212,168,67,0.08);
+  }
+
+  .contrib-card .author-info {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .contrib-card .author-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--earth), var(--earth-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--fg);
+    flex-shrink: 0;
+  }
+
+  .contrib-card .pts-badge {
+    background: rgba(212,168,67,0.12);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    border: 1px solid rgba(212,168,67,0.2);
+  }
+
+  /* Paragraph card - wider */
+  .contrib-card.paragraph-card {
+    grid-column: span 2;
+  }
+
+  @media (max-width: 768px) {
+    .contrib-card.paragraph-card {
+      grid-column: span 1;
+    }
+  }
+
+  /* Writing indicator */
+  .writing-indicator {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--accent);
+    font-size: 0.85rem;
+    letter-spacing: 1px;
+  }
+
+  .writing-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    animation: writePulse 1.4s ease-in-out infinite;
+  }
+
+  .writing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .writing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes writePulse {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.2); }
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s ease, visibility 0.3s ease;
+  }
+
+  .modal-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .modal-content {
+    background: var(--bg-warm);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    transform: translateY(30px) scale(0.95);
+    transition: transform 0.3s ease;
+    padding: 2.5rem;
+  }
+
+  .modal-overlay.active .modal-content {
+    transform: translateY(0) scale(1);
+  }
+
+  .modal-content input,
+  .modal-content textarea,
+  .modal-content select {
+    width: 100%;
+    background: rgba(14,12,10,0.6);
+    border: 1px solid rgba(212,168,67,0.15);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    color: var(--fg);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .modal-content input:focus,
+  .modal-content textarea:focus,
+  .modal-content select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(212,168,67,0.1);
+  }
+
+  .modal-content textarea {
+    min-height: 120px;
+    resize: vertical;
+    line-height: 1.7;
+  }
+
+  .modal-content select option {
+    background: var(--bg-warm);
+    color: var(--fg);
+  }
+
+  .modal-content label {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--fg-muted);
+    margin-bottom: 0.4rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+
+  .type-toggle {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .type-toggle button {
+    flex: 1;
+    padding: 0.75rem;
+    background: rgba(14,12,10,0.6);
+    border: 1px solid rgba(212,168,67,0.15);
+    border-radius: 6px;
+    color: var(--fg-muted);
+    font-family: 'Source Sans 3', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .type-toggle button.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(212,168,67,0.08);
+  }
+
+  .type-toggle button:hover:not(.active) {
+    border-color: rgba(212,168,67,0.3);
+    color: var(--fg);
+  }
+
+  /* Character counter */
+  .char-counter {
+    font-size: 0.8rem;
+    color: var(--fg-muted);
+    text-align: right;
+    margin-top: 0.3rem;
+    transition: color 0.2s ease;
+  }
+
+  .char-counter.warning { color: #d4a843; }
+  .char-counter.danger { color: #c0392b; }
+
+  /* Toast notification */
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--bg-warm);
+    border: 1px solid var(--accent);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transform: translateY(120%);
+    opacity: 0;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+    max-width: 400px;
+  }
+
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  /* Leaderboard */
+  .leader-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.85rem 1rem;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+  }
+
+  .leader-item:hover {
+    background: rgba(212,168,67,0.05);
+  }
+
+  .leader-rank {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .leader-rank.gold { background: rgba(212,168,67,0.2); color: var(--accent); }
+  .leader-rank.silver { background: rgba(192,192,192,0.15); color: #c0c0c0; }
+  .leader-rank.bronze { background: rgba(205,127,50,0.15); color: #cd7f32; }
+  .leader-rank.regular { background: rgba(255,255,255,0.05); color: var(--fg-muted); }
+
+  /* Section divider */
+  .section-divider {
+    width: 60px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    margin: 0 auto;
+  }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(25px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+
+  .reveal.revealed {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* How you earn cards */
+  .earn-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 8px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: transform 0.3s ease, border-color 0.3s ease;
+  }
+
+  .earn-card:hover {
+    transform: translateY(-4px);
+    border-color: rgba(212,168,67,0.3);
+  }
+
+  .earn-card .earn-icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: rgba(212,168,67,0.08);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    font-size: 1.4rem;
+    color: var(--accent);
+  }
+
+  /* Hero line animation */
+  .hero-line {
+    overflow: hidden;
+  }
+
+  .hero-line span {
+    display: inline-block;
+    transform: translateY(110%);
+    animation: slideUp 0.8s ease forwards;
+  }
+
+  @keyframes slideUp {
+    to { transform: translateY(0); }
+  }
+
+  /* Horizontal scroll for mobile stats */
+  @media (max-width: 640px) {
+    .stat-number { font-size: 2.2rem; }
+    .modal-content { padding: 1.5rem; }
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--earth); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--earth-light); }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  /* Pulsing globe animation */
+  .globe-pulse {
+    animation: globePulse 3s ease-in-out infinite;
+  }
+
+  @keyframes globePulse {
+    0%, 100% { filter: drop-shadow(0 0 8px rgba(212,168,67,0.3)); }
+    50% { filter: drop-shadow(0 0 20px rgba(212,168,67,0.6)); }
+  }
+
+  /* Footer line drawing */
+  .footer-line {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0.3;
+  }
+
+  /* Live dot */
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    display: inline-block;
+    animation: livePulse 2s ease-in-out infinite;
+  }
+
+  @keyframes livePulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(74,222,128,0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(74,222,128,0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="ambient-bg"></div>
+<div class="grain"></div>
+<canvas id="particles-canvas"></canvas>
+
+<div class="content-wrapper">
+
+  <!-- Navigation -->
+  <nav class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" id="main-nav">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="globe-pulse text-2xl">&#127758;</span>
+        <span class="display-font text-lg font-bold" style="color: var(--accent);">One Book</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="live-dot"></span>
+        <span class="text-xs font-semibold tracking-wider" style="color: var(--fg-muted);">LIVE</span>
+        <button class="cta-btn text-sm" style="padding: 0.5rem 1.25rem; font-size: 0.85rem;" onclick="openModal()" aria-label="Write your contribution">
+          <i class="fas fa-pen-nib mr-1"></i> Write
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <header class="min-h-screen flex items-center justify-center px-6 pt-20 pb-16">
+    <div class="max-w-3xl text-center">
+      <div class="mb-6">
+        <span class="inline-block px-4 py-1.5 rounded-full text-xs font-semibold tracking-widest uppercase" style="background: rgba(212,168,67,0.1); color: var(--accent); border: 1px solid rgba(212,168,67,0.2);">
+          A Global Movement
+        </span>
+      </div>
+
+      <div class="hero-line mb-2">
+        <span style="animation-delay: 0.1s;" class="display-font text-5xl sm:text-6xl md:text-7xl font-900 leading-tight" style="color: var(--fg);">
+          One World,
+        </span>
+      </div>
+      <div class="hero-line mb-2">
+        <span style="animation-delay: 0.3s;" class="display-font text-5xl sm:text-6xl md:text-7xl font-900 leading-tight" style="color: var(--fg);">
+          One Book <span style="color: var(--accent);">—</span>
+        </span>
+      </div>
+      <div class="hero-line mb-8">
+        <span style="animation-delay: 0.5s;" class="display-font text-2xl sm:text-3xl md:text-4xl font-400 italic" style="color: var(--fg-muted);">
+          Written by Humanity
+        </span>
+      </div>
+
+      <p class="text-lg sm:text-xl mb-4 leading-relaxed" style="color: var(--fg-muted); animation-delay: 0.7s;" id="hero-tagline">
+        Wars divide us. But words unite us.
+      </p>
+      <p class="text-base mb-12 leading-relaxed max-w-xl mx-auto" style="color: var(--fg-muted); opacity: 0.7;">
+        This book is being written — right now — by people from every country on Earth.
+        <strong style="color: var(--fg);">One line from you could change everything.</strong>
+      </p>
+
+      <!-- Stats -->
+      <div class="flex justify-center gap-8 sm:gap-16 mb-12">
+        <div class="text-center">
+          <div class="stat-number" data-target="48" data-suffix="+">0</div>
+          <div class="stat-label">Words Written</div>
+        </div>
+        <div class="text-center">
+          <div class="stat-number" data-target="4">0</div>
+          <div class="stat-label">Contributors</div>
+        </div>
+        <div class="text-center">
+          <div class="stat-number" data-target="4">0</div>
+          <div class="stat-label">Countries</div>
+        </div>
+      </div>
+
+      <button class="cta-btn text-lg" onclick="openModal()" aria-label="Add your voice to history">
+        <i class="fas fa-feather-pointed mr-2"></i> ADD YOUR VOICE TO HISTORY
+      </button>
+    </div>
+  </header>
+
+  <!-- Bridge Quote -->
+  <section class="px-6 py-16 reveal">
+    <div class="max-w-2xl mx-auto text-center">
+      <div class="section-divider mb-10"></div>
+      <blockquote class="display-font text-xl sm:text-2xl italic leading-relaxed mb-6" style="color: var(--fg);">
+        "Somewhere right now, a child in Gaza, a soldier in Ukraine, a mother in Sudan — they all share the same sky. This book is their story. It is your story. It is our story."
+      </blockquote>
+      <p class="text-sm font-semibold tracking-wider uppercase" style="color: var(--accent);">
+        Write one line. Be the bridge.
+      </p>
+    </div>
+  </section>
+
+  <!-- Writing Indicator + Contribution Wall -->
+  <section class="px-6 py-12" id="wall-section">
+    <div class="max-w-5xl mx-auto">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-10 gap-4 reveal">
+        <div>
+          <h2 class="display-font text-3xl sm:text-4xl font-bold mb-2" style="color: var(--fg);">
+            <i class="fas fa-scroll mr-2 text-2xl" style="color: var(--accent);"></i>Contribution Wall
+          </h2>
+          <div class="writing-indicator">
+            <span class="writing-dot"></span>
+            <span class="writing-dot"></span>
+            <span class="writing-dot"></span>
+            <span>THE BOOK IS BEING WRITTEN...</span>
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button class="filter-btn px-3 py-1.5 rounded text-xs font-semibold tracking-wider uppercase transition-all duration-200 active" data-filter="all" style="background: rgba(212,168,67,0.15); color: var(--accent); border: 1px solid rgba(212,168,67,0.3);">All</button>
+          <button class="filter-btn px-3 py-1.5 rounded text-xs font-semibold tracking-wider uppercase transition-all duration-200" data-filter="line" style="background: transparent; color: var(--fg-muted); border: 1px solid rgba(255,255,255,0.08);">Lines</button>
+          <button class="filter-btn px-3 py-1.5 rounded text-xs font-semibold tracking-wider uppercase transition-all duration-200" data-filter="paragraph" style="background: transparent; color: var(--fg-muted); border: 1px solid rgba(255,255,255,0.08);">Paragraphs</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5" id="contributions-grid">
+        <!-- Cards injected by JS -->
+      </div>
+    </div>
+  </section>
+
+  <!-- Contributors + How You Earn -->
+  <section class="px-6 py-20">
+    <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-10">
+
+      <!-- Leaderboard -->
+      <div class="lg:col-span-3 reveal">
+        <h2 class="display-font text-2xl sm:text-3xl font-bold mb-6" style="color: var(--fg);">
+          <i class="fas fa-trophy mr-2" style="color: var(--accent);"></i>Top Contributors
+        </h2>
+        <div class="rounded-xl overflow-hidden" style="background: var(--card); border: 1px solid var(--card-border);" id="leaderboard">
+          <!-- Injected by JS -->
+        </div>
+      </div>
+
+      <!-- How You Earn -->
+      <div class="lg:col-span-2 reveal" style="transition-delay: 0.15s;">
+        <h2 class="display-font text-2xl sm:text-3xl font-bold mb-6" style="color: var(--fg);">
+          <i class="fas fa-lightbulb mr-2" style="color: var(--accent);"></i>How You Earn
+        </h2>
+        <div class="flex flex-col gap-4">
+          <div class="earn-card">
+            <div class="earn-icon"><i class="fas fa-minus"></i></div>
+            <h3 class="font-bold text-lg mb-1">One Line</h3>
+            <p class="text-sm mb-2" style="color: var(--fg-muted);">A single sentence that carries the weight of the world.</p>
+            <span class="inline-block px-3 py-1 rounded-full text-sm font-bold" style="background: rgba(212,168,67,0.12); color: var(--accent);">+10 pts</span>
+          </div>
+          <div class="earn-card">
+            <div class="earn-icon"><i class="fas fa-paragraph"></i></div>
+            <h3 class="font-bold text-lg mb-1">A Paragraph</h3>
+            <p class="text-sm mb-2" style="color: var(--fg-muted);">A fuller thought — a window into a life, a place, a truth.</p>
+            <span class="inline-block px-3 py-1 rounded-full text-sm font-bold" style="background: rgba(212,168,67,0.12); color: var(--accent);">+30 pts</span>
+          </div>
+          <div class="earn-card">
+            <div class="earn-icon"><i class="fas fa-globe"></i></div>
+            <h3 class="font-bold text-lg mb-1">First From Your Country</h3>
+            <p class="text-sm mb-2" style="color: var(--fg-muted);">Be the first voice from a nation not yet represented.</p>
+            <span class="inline-block px-3 py-1 rounded-full text-sm font-bold" style="background: rgba(74,222,128,0.12); color: #4ade80;">+50 pts bonus</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Final CTA -->
+  <section class="px-6 py-24 reveal">
+    <div class="max-w-2xl mx-auto text-center">
+      <div class="section-divider mb-10"></div>
+      <h2 class="display-font text-3xl sm:text-4xl font-bold mb-6" style="color: var(--fg);">
+        The world is watching.<br>
+        <span style="color: var(--accent);">What will you write?</span>
+      </h2>
+      <p class="text-lg leading-relaxed mb-4" style="color: var(--fg-muted);">
+        In 100 years, when people read this book, your name will be there.
+      </p>
+      <p class="text-base font-semibold mb-10" style="color: var(--fg);">
+        You chose peace. You chose to build. You chose humanity.
+      </p>
+      <button class="cta-btn text-lg" onclick="openModal()" aria-label="Write your line now">
+        <i class="fas fa-pen-fancy mr-2"></i> WRITE YOUR LINE NOW
+      </button>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="px-6 py-10">
+    <div class="footer-line mb-8"></div>
+    <div class="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-2">
+        <span>&#127758;</span>
+        <span class="display-font font-bold" style="color: var(--accent);">One World, One Book</span>
+      </div>
+      <p class="text-xs" style="color: var(--fg-muted);">
+        Written by humanity, for humanity. No borders. No walls. Just words.
+      </p>
+      <div class="flex gap-4">
+        <a href="#" class="text-sm transition-colors duration-200" style="color: var(--fg-muted);" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--fg-muted)'" aria-label="Twitter"><i class="fab fa-x-twitter"></i></a>
+        <a href="#" class="text-sm transition-colors duration-200" style="color: var(--fg-muted);" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--fg-muted)'" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+        <a href="#" class="text-sm transition-colors duration-200" style="color: var(--fg-muted);" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--fg-muted)'" aria-label="TikTok"><i class="fab fa-tiktok"></i></a>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<!-- Write Modal -->
+<div class="modal-overlay" id="write-modal" role="dialog" aria-modal="true" aria-label="Write your contribution">
+  <div class="modal-content">
+    <div class="flex items-center justify-between mb-6">
+      <h3 class="display-font text-2xl font-bold" style="color: var(--fg);">
+        <i class="fas fa-pen-nib mr-2" style="color: var(--accent);"></i>Add Your Voice
+      </h3>
+      <button onclick="closeModal()" class="w-10 h-10 rounded-full flex items-center justify-center transition-colors duration-200" style="background: rgba(255,255,255,0.05); color: var(--fg-muted);" onmouseover="this.style.background='rgba(255,255,255,0.1)'" onmouseout="this.style.background='rgba(255,255,255,0.05)'" aria-label="Close modal">
+        <i class="fas fa-xmark"></i>
+      </button>
+    </div>
+
+    <form id="contribution-form" onsubmit="handleSubmit(event)">
+      <!-- Type Toggle -->
+      <div class="mb-5">
+        <label>Contribution Type</label>
+        <div class="type-toggle">
+          <button type="button" class="active" data-type="line" onclick="setType('line')">
+            <i class="fas fa-minus mr-1"></i> Line <span style="color: var(--accent); font-size: 0.8rem; margin-left: 4px;">+10</span>
+          </button>
+          <button type="button" data-type="paragraph" onclick="setType('paragraph')">
+            <i class="fas fa-paragraph mr-1"></i> Paragraph <span style="color: var(--accent); font-size: 0.8rem; margin-left: 4px;">+30</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Name -->
+      <div class="mb-5">
+        <label for="author-name">Your Name</label>
+        <input type="text" id="author-name" placeholder="e.g. Maria S." maxlength="40" required>
+      </div>
+
+      <!-- Country -->
+      <div class="mb-5">
+        <label for="author-country">Your Country</label>
+        <select id="author-country" required>
+          <option value="">Select your country...</option>
+        </select>
+      </div>
+
+      <!-- Text -->
+      <div class="mb-5">
+        <label for="contrib-text">Your <span id="type-label">Line</span></label>
+        <textarea id="contrib-text" placeholder="Write something that matters..." maxlength="500" required oninput="updateCharCount()"></textarea>
+        <div class="char-counter" id="char-counter">0 / 500</div>
+      </div>
+
+      <!-- Preview -->
+      <div class="mb-6 rounded-lg p-4" style="background: rgba(14,12,10,0.5); border: 1px solid rgba(212,168,67,0.08); display: none;" id="preview-box">
+        <p class="text-xs uppercase tracking-wider mb-2 font-semibold" style="color: var(--fg-muted);">Preview</p>
+        <p class="display-font italic text-lg" style="color: var(--fg);" id="preview-text"></p>
+        <p class="text-xs mt-2" style="color: var(--fg-muted);" id="preview-author"></p>
+      </div>
+
+      <!-- Error message -->
+      <div class="mb-4 text-sm font-semibold rounded-lg p-3" style="background: rgba(192,57,43,0.1); color: #e74c3c; border: 1px solid rgba(192,57,43,0.2); display: none;" id="error-msg"></div>
+
+      <button type="submit" class="cta-btn w-full text-center" id="submit-btn">
+        <i class="fas fa-paper-plane mr-2"></i> SUBMIT TO THE BOOK
+      </button>
+      <p class="text-xs text-center mt-3" style="color: var(--fg-muted);">
+        Your words become part of a permanent human record.
+      </p>
+    </form>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <i class="fas fa-check-circle text-xl" style="color: #4ade80;"></i>
+  <div>
+    <p class="font-semibold text-sm" style="color: var(--fg);">Your voice has been added</p>
+    <p class="text-xs" style="color: var(--fg-muted);" id="toast-detail">+10 pts earned</p>
+  </div>
+</div>
+
+<script>
+  // ─── Data ───
+  const countries = [
+    "Afghanistan","Albania","Algeria","Argentina","Australia","Austria","Bangladesh","Belgium",
+    "Bolivia","Brazil","Cambodia","Canada","Chile","China","Colombia","Congo","Costa Rica","Croatia",
+    "Cuba","Czech Republic","Denmark","Dominican Republic","Ecuador","Egypt","El Salvador","Estonia",
+    "Ethiopia","Finland","France","Germany","Ghana","Greece","Guatemala","Haiti","Honduras","Hungary",
+    "Iceland","India","Indonesia","Iran","Iraq","Ireland","Israel","Italy","Jamaica","Japan","Jordan",
+    "Kazakhstan","Kenya","Kuwait","Lebanon","Libya","Lithuania","Madagascar","Malaysia","Mali","Mexico",
+    "Mongolia","Morocco","Mozambique","Myanmar","Nepal","Netherlands","New Zealand","Nigeria","North Korea",
+    "Norway","Oman","Pakistan","Palestine","Panama","Paraguay","Peru","Philippines","Poland","Portugal",
+    "Qatar","Romania","Russia","Rwanda","Saudi Arabia","Senegal","Serbia","Singapore","Somalia","South Africa",
+    "South Korea","Spain","Sri Lanka","Sudan","Sweden","Switzerland","Syria","Taiwan","Tanzania","Thailand",
+    "Tunisia","Turkey","Uganda","Ukraine","United Arab Emirates","United Kingdom","United States","Uruguay",
+    "Uzbekistan","Venezuela","Vietnam","Yemen","Zambia","Zimbabwe"
+  ];
+
+  let contributions = [
+    {
+      text: "Even in the deepest silence, the earth remembers every seed that dared to dream of light.",
+      author: "Priya S.",
+      country: "India",
+      type: "line",
+      points: 10,
+      timestamp: Date.now() - 400000
+    },
+    {
+      text: "My grandmother's hands carried whole worlds in their creases — flour, soil, tears, and stubborn hope. She never learned to write her name, but she wrote poems on the faces of her children with every meal she made from nothing.",
+      author: "Ahmed K.",
+      country: "Palestine",
+      type: "paragraph",
+      points: 30,
+      timestamp: Date.now() - 300000
+    },
+    {
+      text: "We are not the borders they drew on maps. We are the rivers that refuse to stop.",
+      author: "Sofia L.",
+      country: "Ukraine",
+      type: "line",
+      points: 10,
+      timestamp: Date.now() - 200000
+    },
+    {
+      text: "The sun sets on every nation equally. It does not ask for passports.",
+      author: "James O.",
+      country: "Nigeria",
+      type: "line",
+      points: 10,
+      timestamp: Date.now() - 100000
+    }
+  ];
+
+  let selectedType = 'line';
+  let currentFilter = 'all';
+
+  // ─── Populate country dropdown ───
+  const countrySelect = document.getElementById('author-country');
+  countries.sort().forEach(c => {
+    const opt = document.createElement('option');
+    opt.value = c;
+    opt.textContent = c;
+    countrySelect.appendChild(opt);
+  });
+
+  // ─── Render contributions ───
+  function renderContributions() {
+    const grid = document.getElementById('contributions-grid');
+    grid.innerHTML = '';
+
+    const filtered = currentFilter === 'all'
+      ? contributions
+      : contributions.filter(c => c.type === currentFilter);
+
+    filtered.sort((a, b) => b.timestamp - a.timestamp);
+
+    filtered.forEach((c, i) => {
+      const card = document.createElement('div');
+      card.className = `contrib-card ${c.type === 'paragraph' ? 'paragraph-card' : ''}`;
+      card.setAttribute('data-type', c.type);
+
+      const initials = c.author.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+
+      card.innerHTML = `
+        <div class="quote-text">${escapeHTML(c.text)}</div>
+        <div class="author-row">
+          <div class="author-info">
+            <div class="author-avatar">${initials}</div>
+            <div>
+              <p class="text-sm font-semibold" style="color: var(--fg);">${escapeHTML(c.author)}</p>
+              <p class="text-xs" style="color: var(--fg-muted);">&#127758; ${escapeHTML(c.country)}</p>
+            </div>
+          </div>
+          <span class="pts-badge">${c.type === 'line' ? 'Line' : 'Paragraph'} &middot; ${c.points} pts</span>
+        </div>
+      `;
+
+      grid.appendChild(card);
+
+      // Staggered reveal
+      setTimeout(() => {
+        card.classList.add('visible');
+      }, 80 * i);
+    });
+
+    updateStats();
+    renderLeaderboard();
+  }
+
+  function escapeHTML(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ─── Stats ───
+  function updateStats() {
+    const totalWords = contributions.reduce((sum, c) => sum + c.text.split(/\s+/).filter(Boolean).length, 0);
+    const uniqueContributors = new Set(contributions.map(c => c.author)).size;
+    const uniqueCountries = new Set(contributions.map(c => c.country)).size;
+
+    const statNumbers = document.querySelectorAll('.stat-number');
+    animateNumber(statNumbers[0], totalWords, '+');
+    animateNumber(statNumbers[1], uniqueContributors, '');
+    animateNumber(statNumbers[2], uniqueCountries, '');
+  }
+
+  function animateNumber(el, target, suffix) {
+    const current = parseInt(el.textContent) || 0;
+    if (current === target) return;
+
+    const duration = 600;
+    const start = performance.now();
+
+    function step(now) {
+      const elapsed = now - start;
+      const progress = Math.min(elapsed / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3); // easeOutCubic
+      const value = Math.round(current + (target - current) * eased);
+      el.textContent = value + suffix;
+      if (progress < 1) requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
+  }
+
+  // ─── Leaderboard ───
+  function renderLeaderboard() {
+    const board = document.getElementById('leaderboard');
+    const authorPoints = {};
+
+    contributions.forEach(c => {
+      if (!authorPoints[c.author]) {
+        authorPoints[c.author] = { name: c.author, country: c.country, points: 0 };
+      }
+      authorPoints[c.author].points += c.points;
+    });
+
+    const sorted = Object.values(authorPoints).sort((a, b) => b.points - a.points);
+
+    board.innerHTML = sorted.map((a, i) => {
+      const rankClass = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : 'regular';
+      const initials = a.name.split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 2);
+      return `
+        <div class="leader-item">
+          <div class="leader-rank ${rankClass}">${i + 1}</div>
+          <div class="author-avatar" style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--earth),var(--earth-light));display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:var(--fg);flex-shrink:0;">${initials}</div>
+          <div class="flex-1">
+            <p class="text-sm font-semibold" style="color: var(--fg);">${escapeHTML(a.name)}</p>
+            <p class="text-xs" style="color: var(--fg-muted);">&#127758; ${escapeHTML(a.country)}</p>
+          </div>
+          <span class="font-bold text-sm" style="color: var(--accent);">${a.points} pts</span>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // ─── Filter buttons ───
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.style.background = 'transparent';
+        b.style.color = 'var(--fg-muted)';
+        b.style.borderColor = 'rgba(255,255,255,0.08)';
+        b.classList.remove('active');
+      });
+      btn.style.background = 'rgba(212,168,67,0.15)';
+      btn.style.color = 'var(--accent)';
+      btn.style.borderColor = 'rgba(212,168,67,0.3)';
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderContributions();
+    });
+  });
+
+  // ─── Modal ───
+  function openModal() {
+    document.getElementById('write-modal').classList.add('active');
+    document.body.style.overflow = 'hidden';
+    setTimeout(() => document.getElementById('author-name').focus(), 300);
+  }
+
+  function closeModal() {
+    document.getElementById('write-modal').classList.remove('active');
+    document.body.style.overflow = '';
+  }
+
+  // Close on overlay click
+  document.getElementById('write-modal').addEventListener('click', (e) => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+
+  // Close on Escape
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+  });
+
+  // ─── Type toggle ───
+  function setType(type) {
+    selectedType = type;
+    document.querySelectorAll('.type-toggle button').forEach(b => b.classList.remove('active'));
+    document.querySelector(`.type-toggle button[data-type="${type}"]`).classList.add('active');
+    document.getElementById('type-label').textContent = type === 'line' ? 'Line' : 'Paragraph';
+
+    const textarea = document.getElementById('contrib-text');
+    if (type === 'line') {
+      textarea.maxLength = 200;
+      textarea.placeholder = 'Write one powerful line...';
+    } else {
+      textarea.maxLength = 500;
+      textarea.placeholder = 'Write a fuller thought — a window into a truth...';
+    }
+    updateCharCount();
+  }
+
+  // ─── Character counter ───
+  function updateCharCount() {
+    const textarea = document.getElementById('contrib-text');
+    const counter = document.getElementById('char-counter');
+    const len = textarea.value.length;
+    const max = textarea.maxLength;
+    counter.textContent = `${len} / ${max}`;
+
+    counter.classList.remove('warning', 'danger');
+    if (len > max * 0.9) counter.classList.add('danger');
+    else if (len > max * 0.75) counter.classList.add('warning');
+
+    // Live preview
+    const previewBox = document.getElementById('preview-box');
+    const previewText = document.getElementById('preview-text');
+    const previewAuthor = document.getElementById('preview-author');
+
+    if (len > 0) {
+      previewBox.style.display = 'block';
+      previewText.textContent = textarea.value;
+      const name = document.getElementById('author-name').value || 'Anonymous';
+      const country = document.getElementById('author-country').value || 'Unknown';
+      previewAuthor.textContent = `— ${name}, ${country}`;
+    } else {
+      previewBox.style.display = 'none';
+    }
+  }
+
+  // Also update preview on name/country change
+  document.getElementById('author-name').addEventListener('input', updateCharCount);
+  document.getElementById('author-country').addEventListener('change', updateCharCount);
+
+  // ─── Form submission ───
+  function handleSubmit(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('author-name').value.trim();
+    const country = document.getElementById('author-country').value;
+    const text = document.getElementById('contrib-text').value.trim();
+    const errorEl = document.getElementById('error-msg');
+
+    // Validation
+    if (!name || !country || !text) {
+      errorEl.textContent = 'Please fill in all fields.';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    if (selectedType === 'line' && text.split(/\s+/).length > 30) {
+      errorEl.textContent = 'A "Line" should be a single sentence — keep it under 30 words.';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    if (selectedType === 'paragraph' && text.split(/\s+/).length < 15) {
+      errorEl.textContent = 'A "Paragraph" should be a bit longer — at least 15 words.';
+      errorEl.style.display = 'block';
+      return;
+    }
+
+    errorEl.style.display = 'none';
+
+    // Check first from country bonus
+    const existingCountries = new Set(contributions.map(c => c.country));
+    let points = selectedType === 'line' ? 10 : 30;
+    let bonusText = '';
+
+    if (!existingCountries.has(country)) {
+      points += 50;
+      bonusText = ' (+50 first country bonus!)';
+    }
+
+    // Add contribution
+    contributions.push({
+      text,
+      author: name,
+      country,
+      type: selectedType,
+      points,
+      timestamp: Date.now()
+    });
+
+    // Reset form
+    document.getElementById('contribution-form').reset();
+    document.getElementById('preview-box').style.display = 'none';
+    document.getElementById('char-counter').textContent = `0 / ${selectedType === 'line' ? 200 : 500}`;
+    document.getElementById('char-counter').classList.remove('warning', 'danger');
+
+    // Close modal
+    closeModal();
+
+    // Re-render
+    renderContributions();
+
+    // Show toast
+    showToast(`+${points} pts earned${bonusText}`);
+
+    // Scroll to wall
+    setTimeout(() => {
+      document.getElementById('wall-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 400);
+  }
+
+  // ─── Toast ───
+  function showToast(detail) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toast-detail').textContent = detail;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  // ─── Particles ───
+  const canvas = document.getElementById('particles-canvas');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  let mouseX = 0, mouseY = 0;
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  document.addEventListener('mousemove', (e) => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+  });
+
+  class Particle {
+    constructor() {
+      this.reset();
+    }
+
+    reset() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height;
+      this.size = Math.random() * 1.5 + 0.5;
+      this.speedX = (Math.random() - 0.5) * 0.3;
+      this.speedY = (Math.random() - 0.5) * 0.3;
+      this.opacity = Math.random() * 0.4 + 0.1;
+      this.pulse = Math.random() * Math.PI * 2;
+      this.pulseSpeed = Math.random() * 0.02 + 0.005;
+    }
+
+    update() {
+      this.x += this.speedX;
+      this.y += this.speedY;
+      this.pulse += this.pulseSpeed;
+
+      // Subtle mouse attraction
+      const dx = mouseX - this.x;
+      const dy = mouseY - this.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < 200 && dist > 0) {
+        this.x += dx * 0.0003;
+        this.y += dy * 0.0003;
+      }
+
+      if (this.x < -10 || this.x > canvas.width + 10 || this.y < -10 || this.y > canvas.height + 10) {
+        this.reset();
+      }
+    }
+
+    draw() {
+      const currentOpacity = this.opacity * (0.6 + 0.4 * Math.sin(this.pulse));
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, Math.max(0.1, this.size), 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(212, 168, 67, ${currentOpacity})`;
+      ctx.fill();
+    }
+  }
+
+  // Create particles
+  const particleCount = Math.min(80, Math.floor(window.innerWidth * window.innerHeight / 15000));
+  for (let i = 0; i < particleCount; i++) {
+    particles.push(new Particle());
+  }
+
+  function animateParticles() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.update();
+      p.draw();
+    });
+
+    // Draw faint connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 120) {
+          const lineOpacity = (1 - dist / 120) * 0.06;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(212, 168, 67, ${lineOpacity})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    requestAnimationFrame(animateParticles);
+  }
+
+  animateParticles();
+
+  // ─── Scroll reveal ───
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // ─── Nav background on scroll ───
+  const nav = document.getElementById('main-nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.style.background = 'rgba(14,12,10,0.9)';
+      nav.style.backdropFilter = 'blur(12px)';
+      nav.style.borderBottom = '1px solid rgba(212,168,67,0.08)';
+    } else {
+      nav.style.background = 'transparent';
+      nav.style.backdropFilter = 'none';
+      nav.style.borderBottom = 'none';
+    }
+  });
+
+  // ─── Initial render ───
+  renderContributions();
+
+  // Trigger hero stat animation after a short delay
+  setTimeout(() => {
+    updateStats();
+  }, 800);
+</script>
+</body>
+</html>
